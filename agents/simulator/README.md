@@ -41,10 +41,13 @@ python agents/simulator/rsb-detection.py --input agents/simulator/synthetic-pare
 
 ```python
 import importlib.util
+import sys
 from pathlib import Path
 p = Path("agents/simulator/facade-sim.py")
 spec = importlib.util.spec_from_file_location("facade_sim", p)
 mod = importlib.util.module_from_spec(spec)
+# Python 3.13: register the module before exec so dataclasses can resolve it
+sys.modules["facade_sim"] = mod
 spec.loader.exec_module(mod)
 result = mod.simulate(mod.make_demo_weather(), mod.SIGMA_STAR)
 print(result.TFE_total, result.f1, result.f2, result.f3, result.f4)
